@@ -1,0 +1,145 @@
+import {themes as prismThemes} from 'prism-react-renderer';
+import type {Config} from '@docusaurus/types';
+import type * as Preset from '@docusaurus/preset-classic';
+
+// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+// 站点地址按部署环境配置：GitHub Actions 构建时由工作流注入，本地默认指向 GitHub Pages 地址。
+const SITE_URL = process.env.DOCS_SITE_URL ?? 'https://gsmanagerxz.github.io';
+const BASE_URL = process.env.DOCS_BASE_URL ?? '/GSM-Docs/';
+
+const config: Config = {
+  title: 'GSManager',
+  tagline: '以节点为单位管理游戏服务器的面板与 Agent',
+  favicon: 'img/favicon.ico',
+
+  url: SITE_URL,
+  baseUrl: BASE_URL,
+
+  // 静态托管对「以 / 结尾」的地址补 index.html，显式声明可避免直接访问或刷新文档页失败。
+  trailingSlash: true,
+
+  organizationName: 'GSManagerXZ',
+  projectName: 'GSM-Docs',
+
+  onBrokenLinks: 'throw',
+
+  i18n: {
+    defaultLocale: 'zh-Hans',
+    locales: ['zh-Hans'],
+  },
+
+  themes: ['@docusaurus/theme-mermaid'],
+
+  markdown: {
+    mermaid: true,
+  },
+
+  presets: [
+    [
+      'classic',
+      {
+        docs: false,
+        blog: false,
+        theme: {
+          customCss: './src/css/custom.css',
+        },
+      } satisfies Preset.Options,
+    ],
+  ],
+
+  plugins: [
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'deploy',
+        path: 'docs-deploy',
+        routeBasePath: 'docs/deploy',
+        sidebarPath: './sidebars-deploy.ts',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'wiki',
+        path: 'docs-wiki',
+        routeBasePath: 'docs/wiki',
+        sidebarPath: './sidebars.ts',
+      },
+    ],
+    [
+      '@easyops-cn/docusaurus-search-local',
+      {
+        hashed: true,
+        language: ['zh', 'en'],
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
+        docsPluginIdForPreferredVersion: 'deploy',
+        indexDocs: true,
+        indexBlog: false,
+        docsDir: ['docs-deploy', 'docs-wiki'],
+        docsRouteBasePath: ['docs/deploy', 'docs/wiki'],
+        searchResultLimits: 10,
+        searchResultContextMaxLength: 50,
+      },
+    ],
+    // 大模型阅读通道：构建/预览时自动生成 llms.txt 与 llm/*.md
+    [
+      require.resolve('./plugins/llm-channel'),
+      {
+        instanceLabels: {
+          deploy: '面板部署',
+          wiki: '游戏百科',
+        },
+        includeHeadings: true,
+        maxHeadingsPerDoc: 20,
+        articleFooter: true,
+        // 站点根地址（含 baseUrl），可用环境变量 LLM_DOCS_SITE_URL 覆盖
+        siteUrl: process.env.LLM_DOCS_SITE_URL ?? `${SITE_URL}${BASE_URL.replace(/\/$/, '')}`,
+      },
+    ],
+  ],
+
+  themeConfig: {
+    colorMode: {
+      respectPrefersColorScheme: true,
+    },
+    navbar: {
+      title: 'GSManager',
+      logo: {
+        alt: 'GSManager Logo',
+        src: 'img/logo.svg',
+      },
+      items: [
+        {
+          to: 'docs/deploy/',
+          label: '面板部署',
+          position: 'left',
+        },
+        {
+          to: 'docs/wiki/',
+          label: '游戏百科',
+          position: 'left',
+        },
+        {
+          type: 'custom-LLMDocsButton',
+          position: 'right',
+        },
+      ],
+    },
+    footer: undefined,
+    prism: {
+      theme: prismThemes.github,
+      darkTheme: prismThemes.dracula,
+      additionalLanguages: ['bash', 'powershell', 'toml', 'json'],
+    },
+    mermaid: {
+      theme: {
+        light: 'default',
+        dark: 'dark',
+      },
+    },
+  } satisfies Preset.ThemeConfig,
+};
+
+export default config;

@@ -1,0 +1,43 @@
+---
+sidebar_position: 1
+title: 面板部署概览
+description: GSManager 面板与节点 Agent 的组成与部署路线
+slug: /
+---
+
+# 面板部署概览
+
+GSManager 以**节点**为单位管理游戏服务器。一个 **Panel（面板）** 可以连接多个 **Agent（节点）**：面板决定谁能做什么，节点执行收到的请求。
+
+## 组成
+
+| 组件 | 职责 | 技术 |
+|------|------|------|
+| Panel | 用户、授权、实例归属、任务调度、操作审计，提供浏览器界面与 REST / MCP 接口 | Go、Gin、SQLite |
+| Agent | 在节点上执行游戏、容器、文件、终端等业务；业务功能全部以插件交付 | Rust |
+| 游戏容器镜像 | Steam 游戏与 Minecraft Java 的运行环境 | Docker |
+
+```mermaid
+flowchart LR
+    B[浏览器] -->|REST / WebSocket| P[Panel 面板]
+    M[MCP 客户端] --> P
+    P -->|gRPC + Protobuf| A1[Agent 节点 1]
+    P -->|gRPC + Protobuf| A2[Agent 节点 2]
+    B -.->|文件字节 HTTP/HTTPS 直传| A1
+```
+
+- 管理操作使用 gRPC + Protobuf，由面板主动连接 Agent。
+- 文件字节走标准 HTTP(S)，默认由浏览器直连节点，面板不转发；文件任务的创建和状态仍走 gRPC。
+- 面板的 HTTP 与 HTTPS 都可以正式使用，对应的实时连接分别是 `ws` 与 `wss`，两者使用同一套授权。
+
+## 部署路线
+
+1. 准备与目标平台对应的离线包和同目录的安装入口。
+2. 用[统一安装入口](./install/unified-installer.mdx)安装面板，或同时安装面板与 Agent。
+3. 按需[调整面板配置](./config/environment-variables.mdx)，例如监听地址与 HTTPS。
+4. 在面板中登记节点，开始创建实例。
+5. 需要升级或回退时，参考[升级与回退](./upgrade.mdx)。
+
+:::info 平台
+面板与 Agent 均提供 Windows 与 Linux 的 x86_64 构建。各平台使用对应目录中的离线包，不要混用。
+:::

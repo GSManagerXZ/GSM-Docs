@@ -1,0 +1,28 @@
+---
+sidebar_position: 1
+title: 环境变量
+description: 面板的运行配置项
+---
+
+# 环境变量
+
+独立运行的面板所有配置都通过环境变量传入。
+
+| 变量 | 默认值 | 用途 |
+|------|--------|------|
+| `GSM_PANEL_LISTEN` | `127.0.0.1:2080` | HTTP / HTTPS 监听地址 |
+| `GSM_PANEL_DATA_DIR` | Windows `%AppData%\GSManager\panel`；Linux `$XDG_CONFIG_HOME/GSManager/panel`，未设置时为 `$HOME/.config/GSManager/panel` | SQLite 数据目录，自动创建；数据库文件名为 `panel.sqlite` |
+| `GSM_PANEL_TLS_CERT` | 未设置 | 原生 HTTPS 证书路径，需与私钥变量同时设置 |
+| `GSM_PANEL_TLS_KEY` | 未设置 | 原生 HTTPS 私钥路径，需与证书变量同时设置 |
+| `GSM_PANEL_EXTERNAL_HTTPS` | `false` | 反向代理终止 TLS 时设为 `true`，面板按 HTTPS 设置安全 Cookie；只接受 `true` 或 `false` |
+| `GSM_PANEL_TRUSTED_PROXIES` | 未设置 | 逗号分隔的代理 IP 或网段，供审计识别请求 IP；不影响登录、同源校验或授权 |
+| `GSM_PANEL_AUDIT_RETENTION_DAYS` | `7` | 操作审计保留期（按连续 24 小时计），范围 1 至 3650 天 |
+| `GSM_PANEL_LOG_RETENTION_DAYS` | `30` | 后端日志保留的 UTC 自然日数量（含当天），范围 1 至 3650 天 |
+
+:::warning 明文 HTTP
+把监听地址设为非回环地址并使用 HTTP，会明文传输账号、Cookie 和业务数据。公网或不可信网络请优先使用 HTTPS。
+:::
+
+:::info 受管安装
+由统一安装入口托管的面板，监听与 HTTPS 在安装入口的「高级设置 → 面板监听与 HTTPS」中修改，不需要手动设置环境变量。
+:::

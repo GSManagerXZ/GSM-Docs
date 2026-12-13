@@ -1,0 +1,47 @@
+# GSM-Docs
+
+GSManager 文档站，基于 [Docusaurus](https://docusaurus.io/) 构建。
+
+| 栏目 | 目录 | 路由 |
+|------|------|------|
+| 面板部署 | `docs-deploy/` | `/docs/deploy/` |
+| 游戏百科 | `docs-wiki/` | `/docs/wiki/` |
+
+## 本地开发
+
+```bash
+pnpm install
+pnpm start
+```
+
+保存文档即热更新。
+
+## 构建
+
+```bash
+pnpm build
+```
+
+静态文件输出到 `build/`。也可运行 `.\build.ps1`（Windows PowerShell）按提示生成 `dist/`，并可选择手动推送到 `gh-pages`。
+
+## 部署
+
+推送到 `main` 分支会触发 `.github/workflows/deploy.yml`：安装依赖、运行测试、构建，并把静态文件发布到 `gh-pages` 分支。随后在仓库 **Settings → Pages** 中把发布源设为 `gh-pages` 分支的根目录。
+
+站点地址和基础路径由环境变量控制，默认值适用于 `https://gsmanagerxz.github.io/GSM-Docs/`：
+
+| 变量 | 默认值 | 用途 |
+|------|--------|------|
+| `DOCS_SITE_URL` | `https://gsmanagerxz.github.io` | 站点域名 |
+| `DOCS_BASE_URL` | `/GSM-Docs/` | 站点基础路径；使用自定义域名时设为 `/` |
+| `LLM_DOCS_SITE_URL` | 由上两项推导 | 大模型阅读通道（`llms.txt`）使用的站点根地址 |
+
+在仓库 **Settings → Secrets and variables → Actions → Variables** 中创建同名变量即可在工作流中覆盖默认值；未创建时使用默认值。
+
+## 大模型阅读通道
+
+构建时自动生成 `/llms.txt` 全站目录与 `/llm/<栏目>/<文档id>.md` 纯净 Markdown 文章，由本地插件 `plugins/llm-channel/` 实现，生成物不入库。测试：`pnpm run test:llm`。
+
+## 编写规则
+
+见 [AGENTS.md](AGENTS.md)。

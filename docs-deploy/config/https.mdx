@@ -1,0 +1,19 @@
+---
+sidebar_position: 2
+title: HTTP 与 HTTPS
+description: 面板的三种网络接入方式
+---
+
+# HTTP 与 HTTPS
+
+面板的登录、页面、REST、MCP 与实时连接**不以 HTTPS 为前置条件**。你可以根据环境选择以下三种方式：
+
+| 方式 | 适用场景 | 配置要点 |
+|------|----------|----------|
+| HTTP | 本机或可信内网 | 保持默认监听；非回环地址会明文传输，面板会给出风险提示 |
+| 反向代理终止 HTTPS | 已有 Nginx、Caddy 等代理 | 设置 `GSM_PANEL_EXTERNAL_HTTPS=true`，必要时配置 `GSM_PANEL_TRUSTED_PROXIES` |
+| 原生 HTTPS | 不使用代理 | 设置 `GSM_PANEL_TLS_CERT` 与 `GSM_PANEL_TLS_KEY` |
+
+- 普通 HTTP 对应 `ws`，HTTPS 对应 `wss`，两套传输使用同一授权。
+- 原生 HTTPS 的证书和私钥必须可由面板实际运行的账号读取，安装入口不会覆盖你的证书文件。
+- 浏览器明确不支持的操作（例如部分剪贴板能力）会单独提示；HTTP 下文本仍可手动选中复制。

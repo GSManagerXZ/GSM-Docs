@@ -1,0 +1,9 @@
+{
+  "label": "Minecraft Java",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "slug": "/category/minecraft",
+    "description": "Minecraft Java 版服务端"
+  }
+}
