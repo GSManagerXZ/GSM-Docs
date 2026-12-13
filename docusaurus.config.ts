@@ -4,9 +4,9 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
-// 站点地址按部署环境配置：GitHub Actions 构建时由工作流注入，本地默认指向 GitHub Pages 地址。
-const SITE_URL = process.env.DOCS_SITE_URL ?? 'https://gsmanagerxz.github.io';
-const BASE_URL = process.env.DOCS_BASE_URL ?? '/GSM-Docs/';
+// 站点地址按部署环境配置：GitHub Actions 构建时由工作流注入；变量未设置时在 Actions 中为空字符串，故用 || 回落到默认值。
+const SITE_URL = process.env.DOCS_SITE_URL || 'https://gsmanagerxz.github.io';
+const BASE_URL = process.env.DOCS_BASE_URL || '/GSM-Docs/';
 
 const config: Config = {
   title: 'GSManager',
@@ -95,7 +95,7 @@ const config: Config = {
         maxHeadingsPerDoc: 20,
         articleFooter: true,
         // 站点根地址（含 baseUrl），可用环境变量 LLM_DOCS_SITE_URL 覆盖
-        siteUrl: process.env.LLM_DOCS_SITE_URL ?? `${SITE_URL}${BASE_URL.replace(/\/$/, '')}`,
+        siteUrl: process.env.LLM_DOCS_SITE_URL || `${SITE_URL}${BASE_URL.replace(/\/$/, '')}`,
       },
     ],
   ],
