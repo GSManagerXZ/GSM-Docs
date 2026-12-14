@@ -4,7 +4,6 @@
 
 | 文件 | 含义 |
 |------|------|
-| `logo.svg` | 站点 Logo，显示在顶部导航栏左侧（沿用 Docusaurus 默认标识，后续可替换为 GSManager 标识） |
-| `favicon.ico` | 浏览器标签页图标 |
+| `gsmanager-logo.png` | GSManager 品牌标识，沿用面板的 64 像素 PNG，用于顶部导航栏和浏览器标签页 |
 
 使用方式：在 MDX 中用 `![说明](/img/文件名.svg)` 引用；首页卡片中的图标直接以内联 SVG 写在组件里。新增 SVG 时请同步在上表补充含义。

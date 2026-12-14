@@ -11,7 +11,7 @@ const BASE_URL = process.env.DOCS_BASE_URL || '/GSM-Docs/';
 const config: Config = {
   title: 'GSManager',
   tagline: '以节点为单位管理游戏服务器的面板与 Agent',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/gsmanager-logo.png',
 
   url: SITE_URL,
   baseUrl: BASE_URL,
@@ -49,6 +49,23 @@ const config: Config = {
   ],
 
   plugins: [
+    function mermaidD3Transitions() {
+      return {
+        name: 'mermaid-d3-transitions',
+        configureWebpack(_config, isServer) {
+          if (isServer) return {};
+          return {
+            module: {
+              rules: [
+                // d3 的入口标为无副作用，但 Mermaid 依赖它加载 d3-transition 来注册 selection.transition。
+                // 上游修复后可移除：https://github.com/meta/docusaurus/issues/12938
+                {test: /[\\/]d3[\\/]dist[\\/]d3\.mjs$/, sideEffects: true},
+              ],
+            },
+          };
+        },
+      };
+    },
     [
       '@docusaurus/plugin-content-docs',
       {
@@ -107,8 +124,8 @@ const config: Config = {
     navbar: {
       title: 'GSManager',
       logo: {
-        alt: 'GSManager Logo',
-        src: 'img/logo.svg',
+        alt: '',
+        src: 'img/gsmanager-logo.png',
       },
       items: [
         {
