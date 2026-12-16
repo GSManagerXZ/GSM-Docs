@@ -24,6 +24,12 @@ pnpm build
 
 静态文件输出到 `build/`。也可运行 `.\build.ps1`（Windows PowerShell）按提示生成 `dist/`，并可选择手动推送到 `gh-pages`。
 
+## PR 检查
+
+向 `main` 提交或更新 PR 时，[文档站拉取请求检查](.github/workflows/pr-checks.yml)使用 Node.js 24 和 `package.json` 锁定的 pnpm 版本安装依赖，测试文档生成插件，再构建站点并检查断链。检查沿用部署工作流的站点变量和默认值，但不写入 `gh-pages`、不部署。
+
+审查时在 PR 的 **Checks** 查看 `文档测试与构建`；首次确认运行成功后，可将该项加入 `main` 的必需状态检查。
+
 ## 部署
 
 推送到 `main` 分支会触发 `.github/workflows/deploy.yml`：安装依赖、运行测试、构建，并把静态文件发布到 `gh-pages` 分支。随后在仓库 **Settings → Pages** 中把发布源设为 `gh-pages` 分支的根目录。
