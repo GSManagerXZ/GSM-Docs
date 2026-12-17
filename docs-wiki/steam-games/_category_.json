@@ -1,9 +1,0 @@
-{
-  "label": "Steam 游戏",
-  "position": 2,
-  "link": {
-    "type": "generated-index",
-    "slug": "/category/steam-games",
-    "description": "通过 Steam 游戏容器镜像部署的游戏"
-  }
-}

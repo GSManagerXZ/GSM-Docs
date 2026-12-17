@@ -23,7 +23,7 @@ function HomepageHeader() {
           <Link
             className={styles.heroButtonPrimary}
             to="/docs/deploy/">
-            面板部署
+            部署及使用
           </Link>
           <Link
             className={styles.heroButtonSecondary}

@@ -1,0 +1,110 @@
+---
+title: 打包、安装与签名
+sidebar_position: 6
+description: 插件清单 plugin.json、构建清单、离线包、签名，以及安装、更新和回退
+---
+
+## 插件包的组成
+
+一个插件包目录只有两个文件：清单 `plugin.json` 和它指定的入口可执行文件。插件版本独立于 Agent 版本。
+
+```json
+{
+  "pluginId": "tools.file-probe",
+  "version": "0.1.0",
+  "os": "linux",
+  "arch": "x86_64",
+  "entry": "gsm-file-probe",
+  "ipcMajor": 1,
+  "defaultEnabled": false,
+  "name": "文件桥接验收探针",
+  "description": "仅在隔离验收节点启用；不随正式发行安装。"
+}
+```
+
+### `plugin.json` 字段
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `pluginId` | 是 | 1–120 个字符，只能含字母、数字和 `.`、`-`、`_`，以字母或数字开头 |
+| `version` | 是 | 1–100 个字符，只能含字母、数字和 `.`、`-`、`_`、`+` |
+| `os` | 是 | 包的目标系统，如 `windows`、`linux` |
+| `arch` | 是 | 包的目标架构，如 `x86_64` |
+| `entry` | 是 | 入口文件名，指向包里的一个常规文件，不能以 `.` 结尾 |
+| `ipcMajor` | 是 | IPC 主版本，必须等于 Agent 的版本，当前为 `1` |
+| `name` | 否 | 显示名称 |
+| `description` | 否 | 一句话说明 |
+| `defaultEnabled` | 否 | 安装后是否默认启用 |
+| `supportedTargets` | 否 | 支持的系统/架构列表；非空时必须包含本包的 `os`/`arch`，且不能重复 |
+| `dependencies` | 否 | 依赖的插件，每项是 `id` 和可选的 `versionRequirement`（semver） |
+| `agentVersionRequirement` | 否 | 要求的 Agent 版本范围（semver） |
+
+清单不接受未声明的字段。
+
+## 安装时的兼容性检查
+
+Agent 安装插件前重新核对摘要和兼容性，任何一项不满足都会给出具体原因，不会安装。
+
+| 检查 | 不满足时的结果 |
+| --- | --- |
+| `os` 和 `arch` 与节点一致 | 目标不匹配 |
+| `ipcMajor` 与宿主一致 | IPC 版本不匹配 |
+| `agentVersionRequirement` 满足节点 Agent 版本 | Agent 版本不匹配 |
+| 清单字段合法 | 清单无效 |
+| 依赖的插件已安装、已启用且版本满足 | 依赖问题，提示先处理依赖 |
+
+## 构建清单
+
+仓库的 `plugins/build-manifest.json` 是构建工具的输入，只有登记在这里的插件才会被打包。字段和 `plugin.json` 大体对应，多出几项构建信息。
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 插件 ID |
+| `package` 或 `goModule` | 二选一：Cargo 包名，或 Go 模块目录名 |
+| `binary` | 构建产物的文件名，用作入口名 |
+| `version` | 插件版本 |
+| `name`、`description` | 显示信息 |
+| `defaultSelected` | 首装时是否默认勾选；省略等同选中 |
+| `defaultEnabled` | 安装后是否默认启用 |
+| `agentVersionRequirement`、`supportedTargets`、`dependencies` | 同 `plugin.json` |
+| `platformDependencies` | 按系统追加的依赖，如 Linux 额外依赖 `process.docker` |
+| `probe` | 就绪检查调用的动作和输入 |
+
+构建时，工具把入口文件和生成的 `plugin.json` 放进发行包的 `plugins/<插件 ID>/`，计算插件摘要，并写进包根的 `release-manifest.json`。目标不在 `supportedTargets` 里的插件在当前平台不编译。
+
+## 构建
+
+- 在仓库根目录运行开发入口，菜单 **2** 可以选择全部、指定插件或仅框架。构建成功会输出当前平台的离线包和同目录的安装入口。
+- 发布构建统一使用 `cargo build --locked --release --target <host triple>`。
+- 只出包时，在「是否应用到当前开发环境？」处选否。
+
+## 安装到节点
+
+| 方式 | 步骤 |
+| --- | --- |
+| 本机离线包 | 把离线包（不解压）放进节点的 `<安装目录>/state/plugin-packages`，在调试客户端的「插件管理」或安装入口「5 管理插件」刷新候选，安装选中的那一项 |
+| 客户端上传 | 在客户端管理页选完整平台包或独立插件包，点「上传并更新」 |
+
+- 节点不会自动执行目录里的包，也不会附带安装其余组件。
+- 新补装的插件保持禁用，需要单独启用。
+- 启用前还要通过兼容性、依赖和就绪检查。
+
+## 启用、禁用、更新和回退
+
+| 操作 | 行为 |
+| --- | --- |
+| 禁用 | 保留文件、配置和禁用选择，重启后不自动启用 |
+| 重载 | 原位重载不改变代次；没有原位钩子时，等旧 Worker 退出后启动同包的新代次 |
+| 更新 | 先让候选 Worker 就绪，再切换；不覆盖运行中的可执行文件 |
+| 回退 | 回到上一已知包 |
+| 卸载 | 先禁用，确认进程退出后移除载荷 |
+
+管理写请求断线后不自动重发，先刷新实际状态。
+
+## 签名
+
+- 离线发行包由发行私钥做 Ed25519 签名。节点用构建内置的所有者公钥验签，并核对清单和每个载荷的 SHA-256。
+- 普通插件的包没有签名时，只有节点本机策略明确允许才能安装。Agent 本体和 Linux 特权文件组合始终要求受信签名。
+- **开发入口会自动签名。** 已有所有者私钥时优先复用；没有时生成并复用一把 Ed25519 开发密钥，保存在用户数据目录（Windows 的 `%LOCALAPPDATA%`，Linux 的 `$XDG_DATA_HOME`）下的 `GSManager-Owner-Signing/owner-release.pk8` 或 `GSManager-Dev-Signing/dev-release.pk8`。私钥不进仓库，也不进安装包。
+- 开发密钥不会被已有不同公钥的节点信任，不要用它发布正式更新。
+- 显式流程用环境变量 `GSM_RELEASE_PUBLIC_KEY_HEX` 指定发行公钥，用 `GSM_RELEASE_SIGNING_KEY` 指定私钥路径。设置了公钥却找不到对应私钥时，构建报错，不换钥。

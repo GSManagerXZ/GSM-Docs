@@ -85,6 +85,15 @@ const config: Config = {
       },
     ],
     [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'agent',
+        path: 'docs-agent',
+        routeBasePath: 'docs/agent-dev',
+        sidebarPath: './sidebars-agent.ts',
+      },
+    ],
+    [
       '@easyops-cn/docusaurus-search-local',
       {
         hashed: true,
@@ -94,8 +103,9 @@ const config: Config = {
         docsPluginIdForPreferredVersion: 'deploy',
         indexDocs: true,
         indexBlog: false,
-        docsDir: ['docs-deploy', 'docs-wiki'],
-        docsRouteBasePath: ['docs/deploy', 'docs/wiki'],
+        indexPages: true,
+        docsDir: ['docs-deploy', 'docs-wiki', 'docs-agent'],
+        docsRouteBasePath: ['docs/deploy', 'docs/wiki', 'docs/agent-dev'],
         searchResultLimits: 10,
         searchResultContextMaxLength: 50,
       },
@@ -105,8 +115,9 @@ const config: Config = {
       require.resolve('./plugins/llm-channel'),
       {
         instanceLabels: {
-          deploy: '面板部署',
+          deploy: '部署及使用',
           wiki: '游戏百科',
+          agent: 'Agent插件开发',
         },
         includeHeadings: true,
         maxHeadingsPerDoc: 20,
@@ -130,12 +141,22 @@ const config: Config = {
       items: [
         {
           to: 'docs/deploy/',
-          label: '面板部署',
+          label: '部署及使用',
+          position: 'left',
+        },
+        {
+          to: 'docs/agent-dev/',
+          label: 'Agent插件开发',
           position: 'left',
         },
         {
           to: 'docs/wiki/',
           label: '游戏百科',
+          position: 'left',
+        },
+        {
+          to: 'user-agreement/',
+          label: '用户使用协议',
           position: 'left',
         },
         {

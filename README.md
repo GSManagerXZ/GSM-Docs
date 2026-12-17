@@ -4,8 +4,9 @@ GSManager 文档站，基于 [Docusaurus](https://docusaurus.io/) 构建。
 
 | 栏目 | 目录 | 路由 |
 |------|------|------|
-| 面板部署 | `docs-deploy/` | `/docs/deploy/` |
+| 部署及使用 | `docs-deploy/` | `/docs/deploy/` |
 | 游戏百科 | `docs-wiki/` | `/docs/wiki/` |
+| Agent插件开发 | `docs-agent/` | `/docs/agent-dev/` |
 
 ## 本地开发
 
