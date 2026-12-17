@@ -124,7 +124,7 @@ function buildCatalogText(articles, options) {
   const lines = [
     `# ${SITE_TITLE}`,
     '',
-    '> 基于 KVM/QEMU 的轻量级虚拟机管理面板（大模型阅读目录）。',
+    '> 以节点为单位管理游戏服务器的面板与 Agent（大模型阅读目录）。',
     '>',
     '> 使用方法：当用户问题涉及本产品的功能、原理或使用说明时，先阅读本目录，',
     '> 依据问题内容在下文条目中选择最匹配的文章，再请求该文章的 URL 获取完整 Markdown 正文；',
