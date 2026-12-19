@@ -112,6 +112,8 @@ let downloaded = network.download(download, |_| {}).await?;
 - 默认不限速；限速只作用于本次文件正文。
 - 下载默认不覆盖目标，设置 `overwrite` 才替换，也可以用 `sha256` 比对。
 - 节点令牌、服务凭据、签名 URL 和原始正文不要写进任务输入、回执、日志或调试历史。
+- 普通 HTTP 请求自动协商 HTTP/1.1 或 HTTPS 上的 HTTP/2，也可显式选择 HTTP/2、明文 h2c 或 HTTP/3；不会关闭 TLS 校验或把失败静默降级为明文。`ws`/`wss` 是独立的 RFC 6455 握手，SSE 是单向 HTTP 流，不等同于 HTTP/2 或 HTTP/3 扩展 CONNECT。上传默认以原始 `PUT` 发送，也支持 `POST` 和 multipart；创建下载文件通常以 `0600` 发布，不复制旧 inode、属主或 ACL，Windows 覆盖前核对原所有者和 DACL，最后一次核对与提交不是文件系统的条件原子写。
+- 流式接口包括 `request_stream`、`connect_ws`、`subscribe_sse` 等，调用方必须显式完成请求正文；提前丢弃未完成的流表示取消。回调中的进度样本会尽量同时报告给当前已领取任务；实际 HTTP 错误状态应交给业务作为普通响应处理，不因收到响应就当作业务成功。每次传输中断先查原任务或实际目标，不能自动重发。
 
 ### 依赖声明
 
