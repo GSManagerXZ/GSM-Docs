@@ -50,7 +50,7 @@ sidebar_position: 11
 | `GSM_PANEL_PUBLIC_ORIGIN` | 未设置 | 独立运行时填写浏览器实际访问的一个完整 HTTP(S) 来源，例如 `https://panel.example.com:8443`。受管部署由安装入口维护。 |
 | `GSM_PANEL_TRUSTED_PROXIES` | 未设置 | 逗号分隔的可信代理 IP 或网段，只供识别来源 IP。 |
 | `GSM_PANEL_AUDIT_RETENTION_DAYS` | `7` | 操作审计保留天数，按连续 24 小时计；范围 1–3650。 |
-| `GSM_PANEL_LOG_RETENTION_DAYS` | `30` | 后端日志保留的 UTC 自然日数（含当天）；范围 1–3650。 |
+| `GSM_PANEL_LOG_RETENTION_DAYS` | `30` | 后端日志保留的北京时间（UTC+8）自然日数（含当天）；范围 1–3650。 |
 | `GSM_PANEL_CURSEFORGE_API_KEY` | 未设置 | 可选的官方 CurseForge API Key，只供面板后端查询元数据，不发送给节点；当前 Modrinth 是安装来源。 |
 | `GSM_STEAM_CM_DISABLE` | 未设置 | 设为 `1` 后关闭面板侧 Steam 公开分支快速查询，后续仍可由节点查询。 |
 
