@@ -15,9 +15,9 @@ sidebar_position: 3
 | Windows x86_64 | 原生 PTY | 可用的 SteamCMD |
 | Linux x86_64 | Docker 容器 | Docker Engine 和 **Steam Games** 项目镜像 |
 
-**Windows 节点配置 SteamCMD。** 打开目标节点的插件页：多节点从「设置 → 运维与资源 → 节点管理」进入节点后选「插件」，单节点模式进入「插件」工作区。找到「Steam 游戏部署」的配置，填写「SteamCMD 安装目录」并保存。
+**Windows 节点准备 SteamCMD。** 推荐在目标节点的[环境管理](./node-environment.mdx#在-windows-节点安装-steamcmd)安装受管 SteamCMD。若检测提示缺少 SteamCMD，可直接前往所选节点的环境管理；安装完成后返回部署页重新检测。
 
-- 目录必须是节点上的绝对路径，目录内有 `steamcmd.exe`，也可以填写合法的 UNC 路径。保存只写入配置，目录和工具是否可用要由节点预检确认。
+- 已有手工安装时，仍可在所选节点的「插件 → Steam 游戏部署 → 配置」填写节点上的绝对目录，目录内应有 `steamcmd.exe`，合法 UNC 路径也可用。保存只写入配置，工具是否可用由节点预检确认。
 - 「禁用 SteamCMD 自身更新」默认开启。它只阻止受管 SteamCMD 更新自身，不影响游戏本体的下载、更新或校验，也不会修改宿主上的其他工具。如果只有刚解压、从未初始化的 `steamcmd.exe`，可先在插件外完成初始化，或按提示明确关闭这个开关让工具自行初始化。
 
 **Linux 节点准备镜像。** 在节点本机准备 Docker Engine，然后在面板的「环境管理」安装 **Steam Games** 镜像。Linux 部署不填写 SteamCMD 安装目录；如果部署页提示本地缺少镜像，点「立即前往」进入当前节点的「环境管理」，安装或核验 **Steam Games** 镜像后返回部署页重新检测。
@@ -104,6 +104,7 @@ Linux 上部分 Steam 游戏会由镜像内的非 root 启动器运行，宿主�
 ### 节点侧接口
 
 - `steam.deployment` 通过 `PluginService/Invoke` 提供动作，任务经宿主持久框架执行。`environment.get` 返回节点平台、就绪状态、SteamCMD 目录以及是否支持公开分支查询和指定分支；Windows 首次探测可能是持久任务 `environment.probe.submit`。
+- Windows 只有在节点明确报告 `directoryMissing` 时，部署预检才返回 `steamcmdMissing` 和安装指引；无效目录、未初始化、插件不兼容与离线分别提示。受管来源由节点选择，面板按该节点的配置版本提交，安装后仍以部署预检结果为准。
 - 账号列表、当前账号切换、删除缓存、登录认证和挑战应答均按节点账号编号处理；认证任务返回交互类型 `password`、`emailCode`、`guardCode` 或 `deviceApproval`，只在当前挑战期待输入时提交一次，不把密码、验证码或缓存写进日志、任务输入和面板数据库。登录缓存属于节点，切换当前账号不移动缓存，已有任务及实例继续使用原绑定账号。
 - 部署动作 `deployment.submit` 接受环境、游戏动作 `install/update/validate/reinstall`、AppID、目录以及可选实例编号、修订、重装确认、账号和分支；异步任务只返回任务编号，只有业务回执成功才登记停止态实例。Windows 重装只针对最初为空的独占目录且需原部署证明；Linux 先核对原运行退出、目录身份和认证，清空时保留目录本身并拒绝链接、子挂载和不可核实身份。
 - 更新不额外执行 `validate`；首次安装、校验和重装带校验。Linux 首次部署先下载再以独立 helper 校验，两阶段共用原任务和目录占用；完成前不能把下载阶段成功当成部署成功。
@@ -125,5 +126,6 @@ Linux 上部分 Steam 游戏会由镜像内的非 root 启动器运行，宿主�
 - 节点在交互认证中识别到 SteamCMD 明确拒绝登录凭据时返回 `STEAM_LOGIN_CREDENTIALS_INVALID`，面板只显示固定提示，不保存原始终端输出。不根据进程退出码猜测密码错误；已有缓存无法免交互登录时仍要求重新认证。旧任务记录不会被改写。
 - SteamCMD 正常退出但登录结果仍无法确认时，可按原编号核对节点任务的 `STEAM_AUTH_RECEIPT_UNRECOGNIZED` 诊断。它只记录认证阶段和固定标记的识别情况，不包含账号、凭据或原始终端输出，也不会改变认证结果或自动重发任务。
 - 面板和 MCP 只暴露账号编号、显示名和脱敏状态，不返回秘密。MCP 的只读分支查询和部署、维护、认证工具沿用同一权限、原任务号和审计；不回传凭据。Steam 部署及账号管理仅超级管理可用，实例维护还需要有效实例归属。
+- 通过 MCP 查询已知游戏时，`getSteamDeploymentCatalog` 在 `query` 同时传目标 `nodeId` 和 `search`（如「幻兽帕鲁」或 AppID）。优先精确匹配，最多返回 8 项；`hasMoreGames` 为真时缩小关键词。筛选只减少目标节点的清单条目，不改变环境核查和 `catalogSha256`；省略筛选仍返回完整可部署清单。提交和断线核对沿用 `deploySteamGame` / `getSteamDeploymentOperation` 的原编号。
 
 </details>

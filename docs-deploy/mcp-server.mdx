@@ -8,6 +8,8 @@ description: 用面板自带的 MCP Server，让支持 MCP 的 AI 助手通过 A
 
 MCP 请求先到面板，由面板校验账号和权限、记录审计，再通过 gRPC 访问节点，所以它和网页用的是同一套权限与回执。
 
+本文说明如何连接独立 MCP 客户端。在面板网页中可直接用[内置 AI 助手](./usage/ai-assistant.mdx)调用现有工具，不必手工签发密钥。助手内的写入和敏感读取需在网页确认；凭据和文件传输仍使用对应入口。
+
 ```mermaid
 flowchart LR
     accTitle: MCP 客户端经面板访问节点
@@ -113,10 +115,11 @@ curl -X POST 'http://127.0.0.1:2080/mcp' \
 | 领域 | 能力 |
 | --- | --- |
 | 查询与身份 | 面板版本、会话、健康与状态、节点、插件、端口、任务、操作审计、面板日志 |
-| 实例 | 创建、编辑、分配、电源、批量电源、删除、计划任务 |
+| 实例 | 创建、编辑、分配、电源、批量电源、删除、计划任务、[事件策略](./usage/automation.mdx#事件管理) |
 | 控制台与日志 | 读日志或终端输出、发送一行控制台命令 |
-| 实例文件 | 浏览目录、读文本、提交文件操作、签发传输票据 |
-| 游戏部署 | Steam 游戏部署与维护、分支查询、Steam 账号；Minecraft Java 部署、模组与插件安装；Minecraft 基岩版部署；节点受管 JDK 安装 |
+| 实例文件 | 浏览目录、读文本、提交文件操作；签票后[从面板代理或节点上传和下载](./usage/instance-files.mdx#通过-mcp-上传或下载) |
+| 节点环境 | [安装 Windows SteamCMD、安装或卸载受管 JDK，安装、核验、更新或卸载项目镜像](./usage/node-environment.mdx#通过-mcp-管理节点环境)，按原编号查询 |
+| 游戏部署 | Steam 游戏部署与维护、分支查询、Steam 账号；Minecraft Java 部署、模组与插件安装；Minecraft 基岩版部署 |
 | 账号与节点 | 用户管理、节点登记与配置 |
 | 升级 | 只读查询升级候选和原回执 |
 
@@ -129,8 +132,8 @@ curl -X POST 'http://127.0.0.1:2080/mcp' \
 - 登录、签发或撤销 API Key。
 - 上传升级包或离线包、执行面板升级和重启；可以用 MCP 按原编号查回执。
 - 实时 WebSocket 流，包括终端、资源和任务。
-- 文件和升级包的字节传输：MCP 只签发短期票据，正文由 HTTP(S) 直达节点。
-- Docker Engine 安装，项目镜像的安装、更新、卸载，受管 JDK 卸载，星辰加速 Key 设置，通用任务取消。
+- MCP 工具不接收或返回文件正文。支持的实例文件通过签票后的独立 HTTP(S) 请求上传或下载；升级包仍走原入口。只支持 MCP 工具调用、不支持安全发送 HTTP 文件流的客户端，请改用网页传输。
+- Docker Engine 安装、星辰加速 Key 设置、通用任务取消。
 - 收集密码和验证码。Steam 密码、验证码请在面板网页提交；Minecraft EULA 要由你明确同意，助手不能代为同意。
 
 工具存在不代表目标节点具备对应插件、目录授权或运行方式。节点不支持时，工具会返回具体错误。
@@ -156,9 +159,9 @@ curl -X POST 'http://127.0.0.1:2080/mcp' \
 ### 权限、领域流程和不可代理操作
 
 - Steam 部署、Steam 账号、Minecraft Java 与基岩版的新部署、节点受管 JDK、节点登记与全局配置管理等仅超级管理可用；实例工具对超级管理及仍有效受配的普通用户开放，操作前核对实例所属节点和权限。工具存在不代表目标已装插件、目录已授权或能力匹配，节点不支持时返回具体原因，不在 MCP 里模拟执行。
-- 游戏部署工具先读取节点能力、环境/目录/清单和账号，再按 `requestId` 提交一次；MCP 的公开分支查询只读，查到分支不表示节点能切换。基岩版默认 PTY，Linux Docker 使用该节点环境回执内的明确镜像；两项可用时让用户选择，缺失镜像到网页环境管理准备后再查。Minecraft 模组安装需先停服，安装只证明文件已落盘，不自动开服或执行 JAR，也不能代用户同意 EULA。节点受管 JDK 和镜像/引擎维护各有独立查询和操作编号，不能拿最近任务列表当原回执。
+- 游戏部署工具先读取节点能力、环境/目录/清单和账号，再按 `requestId` 提交一次；MCP 的公开分支查询只读，查到分支不表示节点能切换。基岩版默认 PTY，Linux Docker 使用该节点环境回执内的明确镜像；两项可用时让用户选择，缺失镜像在原节点准备后再查。Minecraft 模组安装需先停服，安装只证明文件已落盘，不自动开服或执行 JAR，也不能代用户同意 EULA。JDK 或项目镜像维护用 `getNodeEnvironmentOperation` 按原 `nodeId` 和 `operationId` 查询，不能拿最近任务列表当原回执；Docker Engine 仍在节点本机安装。
 - 升级相关 MCP 可只读查询候选和原确认回执，不能上传归档、确认应用或重启面板。超级管理可用 `releaseTask`、`releaseTaskOperation` [解除指定任务的面板占用](./usage/tasks.mdx#手动解除占用)，不会取消、重放或回滚节点任务。旧 `forceCancelTask` 只移除 Bug 任务卡。实例文件的字节仍由 HTTP(S) 经节点直传或面板代理；实时终端/资源/任务 WebSocket 不暴露为工具。
-- 实例日志 `getInstanceLogs` 只适合可由节点读取日志的普通原生实例，成功时 `text` 为解码文本，分页信息在 `body`（含 `runId`、`nextAfterSequence` 等，按实际 schema 传下一次查询）。Docker 和 PTY 输出从面板终端读取，不把终端流伪装成普通日志接口。
+- 普通原生实例用 `getInstanceLogs` 读取日志，Docker 和 PTY 实例用 `getInstanceTerminalOutput` 读取终端输出。已解码正文在 `structuredContent.text`，分页信息在 `structuredContent.body`；同一实例续读时，将其中的 `runId`、`nextAfterSequence` 分别传给 `query.runId`、`query.afterSeq`。`sendInstanceConsoleCommand` 捕获的 Docker/PTY 即时回显也在 `text`；`body.delivery` 为 `accepted` 仅表示节点接收命令，不代表游戏已执行，不因缺少回显而自动重发。
 
 ### 回执、审计与限制
 

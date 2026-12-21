@@ -1,6 +1,6 @@
 ---
 title: 安装节点环境
-description: 在面板安装受管 Java JDK、Docker 项目镜像，并在 Linux 节点本机安装 Docker Engine、添加镜像加速器和授权
+description: 在面板安装受管 Java JDK、Windows SteamCMD 和 Docker 项目镜像，并在 Linux 节点本机配置 Docker Engine
 sidebar_position: 2
 ---
 
@@ -10,6 +10,7 @@ sidebar_position: 2
 | --- | --- | --- |
 | Docker Engine、Docker 镜像加速器、Agent 的 Docker 访问权限 | 节点本机的安装入口「更新运行环境 → Docker 运行环境」 | Linux 节点 |
 | 受管 Java JDK | 面板的「环境管理」 | Windows、Linux 节点 |
+| 受管 SteamCMD | 面板的「环境管理」 | Windows x86_64 节点 |
 | Steam Games、Minecraft Java、Minecraft Bedrock 运行镜像 | 面板的「环境管理」 | 已就绪 Docker Engine 的 Linux 节点 |
 
 面板的「环境管理」不会安装 Docker Engine，也不会修改系统默认 Java。Windows 节点不提供 Docker 运行环境和项目镜像入口，但仍可使用原生实例；只跑原生实例或只装面板的节点可以跳过 Docker。
@@ -20,7 +21,7 @@ sidebar_position: 2
 
 页面顶部会显示实际的目标节点、系统与架构和连接状态。先核对是不是要操作的节点；节点离线或维护下线时页面只显示上次状态，不能提交安装。环境管理不会按名称或地址猜目标。
 
-JDK 和项目镜像的安装、核验、更新、卸载都由目标节点的任务执行。提交后被受理只是开始，不代表已经装好：在「近期操作」和任务中心查看原编号。普通断线时，面板会在节点恢复后继续查询原任务；如果它已结束或在线节点已查不到原任务，操作会收口。此时先刷新实际安装清单，再决定是否重新操作。
+SteamCMD、JDK 和项目镜像的环境操作都由目标节点的任务执行。提交后被受理只是开始，不代表已经装好：在「近期操作」和任务中心查看原编号。普通断线时，面板会在节点恢复后继续查询原任务；如果它已结束或在线节点已查不到原任务，操作会收口。此时先刷新实际安装清单，再决定是否重新操作。
 
 ## 安装受管 Java JDK
 
@@ -33,6 +34,14 @@ JDK 和项目镜像的安装、核验、更新、卸载都由目标节点的任�
 5. 到「普通进程」或「通用控制台（PTY）」的创建或编辑页，在「运行环境」里选择这台节点上已就绪的 JDK 并保存。它在该实例**下次启动**时生效，不会自动套用到已有实例。Docker 实例使用镜像自带的 Java，不通过这个选项绑定受管 JDK。
 
 为 Minecraft 准备运行环境时，节点目录的预设主版本包含 Java 8、11、16、17、21 和 25；其中 Minecraft 1.17、Forge 1.17 和 Paper 1.16.5 需要 Java 16。星辰全球下载源没有 Java 16 的固定资产，Linux 节点也不再提供已停用的 Java 11 下载入口，请改选 Eclipse Temurin 或 Azul Zulu 查询并安装这些版本。旧版 Java 仅供对应历史核心使用，不要用它替换仍在维护的新版本。
+
+## 在 Windows 节点安装 SteamCMD
+
+1. 打开目标 Windows 节点的「环境管理」，在 **SteamCMD** 区域查看状态。也可以在 [Steam 游戏部署](./steam-deploy.mdx)提示缺少 SteamCMD 时，直接前往同一节点的环境管理。
+2. 确认节点和状态后，点击「安装 SteamCMD」。节点从 Valve 下载，并在节点本地完成初始化和校验。不需要自己指定目录或下载地址，也不会修改系统 `PATH` 或已有游戏。
+3. 在「近期操作」核对原编号。安装完成后返回「游戏部署 → Steam」，选同一节点重新检测；如果仍提示需要探测，先按页面提示完成探测再部署。
+
+已经检测到可用的 SteamCMD 时不必重装。目录无效、文件不可读或尚未初始化不是缺失；请先按页面提示检查节点插件配置或执行权限。旧节点不支持受管安装时，更新目标 Windows 节点的「Steam 游戏部署」插件，或继续使用已有手工目录。如果下载安装失败并提示出站联网插件未就绪，请先安装、启用或更新该插件，再检查目标节点能否访问 Valve 下载服务。
 
 ## 在 Linux 节点安装 Docker Engine
 
@@ -74,6 +83,10 @@ Docker Engine 就绪后，面板的「Docker 与项目镜像」列出 **Steam Ga
 
 如果还有实例绑定这个 JDK，先去实例编辑页把「运行环境」改成其他版本或「不指定」，并确认仍在使用旧 JDK 的运行代次已经停止。节点在还有绑定或旧代次仍占用时会拒绝卸载。卸载只移除这个受管 JDK，不改系统 Java、`PATH`、`JAVA_HOME`、实例配置或游戏数据；以后重装同一版本会得到新的受管编号，需要重新绑定。
 
+## 通过 MCP 管理节点环境
+
+超级管理连接[面板 MCP](../mcp-server.mdx)，先读当前面板的 `readMCPGuide`，再读取所选节点的环境和项目清单。确认目标和动作后，可在同一节点安装 Windows SteamCMD、安装或卸载受管 JDK，或安装、核验、更新、卸载项目镜像。Docker Engine 仍使用节点本机安装入口。记录原请求号，重连后按原号继续核对；操作成功后刷新该节点的实际清单，不把「已受理」当作「已安装」。
+
 ## 操作没有完成怎么办
 
 - **目标是维护下线或离线：** 先恢复节点连接并重新读取环境，再提交。
@@ -88,6 +101,12 @@ Docker Engine 就绪后，面板的「Docker 与项目镜像」列出 **Steam Ga
 
 <details>
 <summary>技术方案与核对（供开发，默认收起）</summary>
+
+### Windows SteamCMD
+
+- `getNodeEnvironments` 在核实目标为 Windows x86_64 时返回 `steamcmd.state` 和 `steamcmd.actions.install`。仅插件明确返回工具缺失、声明支持安装且配置版本可信时允许写入；探测失败、权限或文件问题不当成缺失。`installNodeSteamcmd` 只接受目标节点和 `requestId`，内部通过 `steam.deployment` 的 `environment.install.submit` 提交持久节点任务。面板不提供任意下载源或安装路径。
+- 节点检查有效的手工来源，明确不存在时才可使用已发布的受管目录。受管安装在插件数据目录内准备、初始化并校验后再发布，不覆盖手工目录，不改节点的 SteamCMD 自身更新策略。既有配置和游戏文件不因更新插件而迁移。对照原版本回退面板和插件时，旧插件不识别受管回落规则，可继续使用原有有效手工目录。
+- 用 `getNodeEnvironmentOperation` 按同一登记节点和原 `requestId` 查询；节点回报安装成功后，面板仍会重新核实有效来源确为对应受管目录。连接断开只查原编号、不重发；失败终态先读取环境状态，再据提示决定下一步。安装记录 `installNodeSteamcmd` 审计；环境清单和原回执查询不记写入审计。
 
 ### 受管 JDK
 
@@ -108,5 +127,6 @@ Docker Engine 就绪后，面板的「Docker 与项目镜像」列出 **Steam Ga
 - 面板安装、更新受管镜像调用 `image.pull`。目录当前使用 `xiaozhu674/game_container:steam-games-latest`、`xiaozhu674/game_container:minecraft-java-latest`、`ubuntu:22.04`；这些短名按目标 Engine 的 Docker Hub 默认配置解析。如受管目录明确指定其他仓库，保留原仓库。以完整镜像 ID、标签、`linux/amd64` 和实际层结果核验，不凭“命令已受理”判断成功。
 - 安装不替换已存在且核验通过的镜像；更新会重新拉取同一标签，标签可能指向新构建，但不会停止、启动或重建容器，也不清理旧镜像。卸载按完整镜像 ID 核对，只移除指定标签；标签已被外部改写时要求刷新后确认，不强制删除，不清理容器、卷、游戏数据或 Docker Engine。
 - 回执按节点登记和目标占用，传输故障不改变为 `needsReview`，也不证明原任务结束。可信节点返回原任务不存在，且已越过提交等待窗口时，面板结束旧操作、释放占用，不将未确认的结果算作成功。普通安装或更新的 `OutcomeUnknown` 在刷新清单后允许重新操作；明确报清理不明的卸载保留保护。授权根以外或插件版本不支持的能力不会由面板模拟执行。
+- MCP 使用 `getNodeEnvironments` 查看目标节点；`uninstallNodeJava` 使用已安装的 `environmentId`，`installNodeDockerImage` 使用目录项 `id`（作为 `imageId`），已存在时默认本地核验，支持且明确要求更新时才传 `update: true`；`removeNodeDockerImage` 还需当前完整 `expectedImageId`。各写操作均带 `requestId` 并按原业务审计。`getNodeEnvironmentOperation` 只读查询原发起超级管理在同一节点当前登记下的持久回执，`operationId` 就是原 `requestId`，不会探测或重新派发；此前的 JDK 安装专用查询仍兼容。
 
 </details>
