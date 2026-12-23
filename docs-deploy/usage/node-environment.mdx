@@ -1,6 +1,6 @@
 ---
 title: 安装节点环境
-description: 在面板安装受管 Java JDK、Windows SteamCMD 和 Docker 项目镜像，并在 Linux 节点本机配置 Docker Engine
+description: 在面板安装受管 Java JDK、SteamCMD 和 Docker 项目镜像，并在 Linux 节点本机配置 Docker Engine
 sidebar_position: 2
 ---
 
@@ -10,7 +10,7 @@ sidebar_position: 2
 | --- | --- | --- |
 | Docker Engine、Docker 镜像加速器、Agent 的 Docker 访问权限 | 节点本机的安装入口「更新运行环境 → Docker 运行环境」 | Linux 节点 |
 | 受管 Java JDK | 面板的「环境管理」 | Windows、Linux 节点 |
-| 受管 SteamCMD | 面板的「环境管理」 | Windows x86_64 节点 |
+| 受管 SteamCMD | 面板的「环境管理」 | Windows、Linux x86_64 节点 |
 | Steam Games、Minecraft Java、Minecraft Bedrock 运行镜像 | 面板的「环境管理」 | 已就绪 Docker Engine 的 Linux 节点 |
 
 面板的「环境管理」不会安装 Docker Engine，也不会修改系统默认 Java。Windows 节点不提供 Docker 运行环境和项目镜像入口，但仍可使用原生实例；只跑原生实例或只装面板的节点可以跳过 Docker。
@@ -27,6 +27,8 @@ SteamCMD、JDK 和项目镜像的环境操作都由目标节点的任务执行�
 
 受管 JDK 是由节点下载、校验并保管的 Java 运行环境，用于绑定到原生实例。它和节点上的系统 Java 互不影响。
 
+[一体版 Docker 部署](../install/docker.mdx)也使用以下流程：选择「本机节点」，从环境管理安装 JDK。新镜像不预装 Java，用户安装的受管 JDK 随节点卷保留。若旧镜像或自定义镜像的目标节点仍显示「镜像内置 JDK」，只能使用该镜像中已就绪的版本，不能从面板安装或卸载内置项。
+
 1. 在目标节点的「环境管理」找到「Java 运行环境」。页面会显示该节点是否具备安装条件；如果提示插件未安装、未启用、版本不兼容或 Runner 不支持绑定，先按提示更新或启用节点插件，再点「重新读取」。
 2. 选择**发行方、主版本和通道**。节点提供哪些选项就显示哪些，常见发行方有星辰全球下载源、Eclipse Temurin 和 Azul Zulu。
 3. 点击「查询可用性」。列表中的预设只代表该发行方有这类版本，不等于当前节点能安装；只有查询结果为「可用」才能提交。更换发行方、主版本或通道后需要重新查询。
@@ -35,13 +37,13 @@ SteamCMD、JDK 和项目镜像的环境操作都由目标节点的任务执行�
 
 为 Minecraft 准备运行环境时，节点目录的预设主版本包含 Java 8、11、16、17、21 和 25；其中 Minecraft 1.17、Forge 1.17 和 Paper 1.16.5 需要 Java 16。星辰全球下载源没有 Java 16 的固定资产，Linux 节点也不再提供已停用的 Java 11 下载入口，请改选 Eclipse Temurin 或 Azul Zulu 查询并安装这些版本。旧版 Java 仅供对应历史核心使用，不要用它替换仍在维护的新版本。
 
-## 在 Windows 节点安装 SteamCMD
+## 安装受管 SteamCMD
 
-1. 打开目标 Windows 节点的「环境管理」，在 **SteamCMD** 区域查看状态。也可以在 [Steam 游戏部署](./steam-deploy.mdx)提示缺少 SteamCMD 时，直接前往同一节点的环境管理。
-2. 确认节点和状态后，点击「安装 SteamCMD」。节点从 Valve 下载，并在节点本地完成初始化和校验。不需要自己指定目录或下载地址，也不会修改系统 `PATH` 或已有游戏。
-3. 在「近期操作」核对原编号。安装完成后返回「游戏部署 → Steam」，选同一节点重新检测；如果仍提示需要探测，先按页面提示完成探测再部署。
+1. 打开目标 Windows 或 Linux 节点的「环境管理」，在 **SteamCMD** 区域查看状态。也可以从 [Steam 游戏部署](./steam-deploy.mdx)的缺失提示直接前往该节点。
+2. 确认节点和状态后，点击「安装 SteamCMD」。节点从 Valve 下载，在本地完成初始化和校验。不需要自己指定目录或地址，不修改系统 `PATH` 或已有游戏。Linux 上这只安装宿主 SteamCMD，不安装游戏运行库、系统包或 Docker。
+3. 在「近期操作」核对原编号。安装完成后返回「游戏部署 → Steam」，选同一节点重新检测；Linux 无 Docker 时，确认原生运行库提示后重新检测 SteamCMD。若页面要求探测，先完成探测再部署。
 
-已经检测到可用的 SteamCMD 时不必重装。目录无效、文件不可读或尚未初始化不是缺失；请先按页面提示检查节点插件配置或执行权限。旧节点不支持受管安装时，更新目标 Windows 节点的「Steam 游戏部署」插件，或继续使用已有手工目录。如果下载安装失败并提示出站联网插件未就绪，请先安装、启用或更新该插件，再检查目标节点能否访问 Valve 下载服务。
+已检测到可用的 SteamCMD 时不必重装。若已有手工安装，可在所选节点的「插件 → Steam 游戏部署 → 配置」填写绝对目录。目录无效、文件不可读或尚未初始化时，先检查配置和执行权限；Linux 还须保证 SteamCMD 所需的 32 位系统运行库可用。旧插件不支持 Linux 原生或受管安装时，更新目标节点的「Steam 游戏部署」插件。下载安装提示出站联网插件未就绪时，先检查该插件和目标节点能否访问 Valve 下载服务。
 
 ## 在 Linux 节点安装 Docker Engine
 
@@ -83,9 +85,11 @@ Docker Engine 就绪后，面板的「Docker 与项目镜像」列出 **Steam Ga
 
 如果还有实例绑定这个 JDK，先去实例编辑页把「运行环境」改成其他版本或「不指定」，并确认仍在使用旧 JDK 的运行代次已经停止。节点在还有绑定或旧代次仍占用时会拒绝卸载。卸载只移除这个受管 JDK，不改系统 Java、`PATH`、`JAVA_HOME`、实例配置或游戏数据；以后重装同一版本会得到新的受管编号，需要重新绑定。
 
+一体版容器内，如果节点无法确认曾使用此 JDK 的后台进程全部退出，即使实例已停止或已删除，也会保留 JDK 并拒绝卸载。重启 Agent 或重建容器不保证解除这项保护；请按原操作编号核对原因，不要手工删除节点卷内的 JDK 文件。
+
 ## 通过 MCP 管理节点环境
 
-超级管理连接[面板 MCP](../mcp-server.mdx)，先读当前面板的 `readMCPGuide`，再读取所选节点的环境和项目清单。确认目标和动作后，可在同一节点安装 Windows SteamCMD、安装或卸载受管 JDK，或安装、核验、更新、卸载项目镜像。Docker Engine 仍使用节点本机安装入口。记录原请求号，重连后按原号继续核对；操作成功后刷新该节点的实际清单，不把「已受理」当作「已安装」。
+超级管理连接[面板 MCP](../mcp-server.mdx)，先读当前面板的 `readMCPGuide`，再读取所选节点的环境和项目清单。确认目标和动作后，可在同一节点安装受管 SteamCMD、安装或卸载受管 JDK，或安装、核验、更新、卸载项目镜像。Docker Engine 仍使用节点本机安装入口。记录原请求号，重连后按原号继续核对；操作成功后刷新该节点的实际清单，不把「已受理」当作「已安装」。
 
 ## 操作没有完成怎么办
 
@@ -102,9 +106,9 @@ Docker Engine 就绪后，面板的「Docker 与项目镜像」列出 **Steam Ga
 <details>
 <summary>技术方案与核对（供开发，默认收起）</summary>
 
-### Windows SteamCMD
+### 原生 SteamCMD
 
-- `getNodeEnvironments` 在核实目标为 Windows x86_64 时返回 `steamcmd.state` 和 `steamcmd.actions.install`。仅插件明确返回工具缺失、声明支持安装且配置版本可信时允许写入；探测失败、权限或文件问题不当成缺失。`installNodeSteamcmd` 只接受目标节点和 `requestId`，内部通过 `steam.deployment` 的 `environment.install.submit` 提交持久节点任务。面板不提供任意下载源或安装路径。
+- `getNodeEnvironments` 在目标为 Windows 或 Linux x86_64 时返回 `steamcmd.state` 和 `steamcmd.actions.install`；Linux 需要节点插件明示支持原生环境。仅插件明确返回工具缺失、声明支持安装且配置版本可信时允许写入；探测失败、权限或文件问题不当成缺失。`installNodeSteamcmd` 只接受目标节点和 `requestId`，内部通过 `steam.deployment` 的 `environment.install.submit` 提交持久节点任务。面板不提供任意下载源或安装路径。
 - 节点检查有效的手工来源，明确不存在时才可使用已发布的受管目录。受管安装在插件数据目录内准备、初始化并校验后再发布，不覆盖手工目录，不改节点的 SteamCMD 自身更新策略。既有配置和游戏文件不因更新插件而迁移。对照原版本回退面板和插件时，旧插件不识别受管回落规则，可继续使用原有有效手工目录。
 - 用 `getNodeEnvironmentOperation` 按同一登记节点和原 `requestId` 查询；节点回报安装成功后，面板仍会重新核实有效来源确为对应受管目录。连接断开只查原编号、不重发；失败终态先读取环境状态，再据提示决定下一步。安装记录 `installNodeSteamcmd` 审计；环境清单和原回执查询不记写入审计。
 
@@ -112,6 +116,7 @@ Docker Engine 就绪后，面板的「Docker 与项目镜像」列出 **Steam Ga
 
 - 提供方为 `java.runtime`。查询目录使用 `java.catalog`，预设只说明发行方可能有该版本；只有按目标节点平台、架构、发行方、主版本和通道实际解析出的资产才能提交。目录预设包含 Java 16，但星辰没有该主版本的固定资产，目录与实际资产均不会把它列为星辰可装项；Temurin、Azul Zulu 仍按实际查询结果决定是否可用。安装是持久异步 `java.install`，不接收任意 URL 或密钥；阶段依次经过解析、可选等待 Key、下载、解包、校验和发布，解包后的 `java`、`javac`、完整版本和 x86_64 架构通过核验后才进入就绪清单。
 - 每个受管安装有独立环境编号，目录为 `java-v1/<UUID>/`，元数据由 Java 插件写入，Runner 启动时自行读取，不依赖其他插件 RPC。只有 `ready` 环境可用于绑定；损坏项以 `unavailable` 保留原编号和原因。重装同一版本会生成新编号。
+- 镜像管理的 JDK 由节点明确声明，`getNodeEnvironments` 的 `java.imageManaged` 为 `true`；同一接口的 `java.installations` 仍返回经核验的主版本、`environmentId` 和状态，不提供可下载发行源或卸载。Minecraft Java 和原生 Runner 沿用同一环境编号，启动前用实际镜像文件复核。
 - 原生普通进程和 PTY 共用实例配置中的 `environmentId` 绑定：创建时省略不绑定，编辑时省略保留，显式 `null` 清除；只保存配置不改变当前运行。`instance.environmentCheck` 在启动及保存重启前核对环境、修订和版本，失效时阻止新代次并保留原运行。Runner 只给游戏进程设置 `JAVA_HOME`，并把所选 JDK 的 `bin` 放到原 `PATH` 前面，不改系统默认 Java，也不向 Docker 注入。
 - 卸载前必须解除绑定，并确认使用该 JDK 的运行代次退出。升级前已经安装的 JDK，或曾被没有完整进程隔离的脚本、PTY 使用的 JDK，节点可能无法证明进程已退出而拒绝卸载；此时按正常窗口安排节点重启后重新探测，不自动重启宿主。
 

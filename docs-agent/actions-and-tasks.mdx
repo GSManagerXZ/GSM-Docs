@@ -6,6 +6,8 @@ description: 插件动作的契约、错误码、同步调用、持久任务、�
 
 面板通过 `PluginService/Invoke` 调用插件动作。每个动作有名字、输入结构和输出结构，都是 JSON Schema。耗时操作声明为异步动作，由 Agent 的持久任务框架排队和执行。
 
+需要对照完整业务流程时，可参考[内网穿透插件：客户端维护与隧道对账](./network-tunnel.mdx)。
+
 ## 动作契约
 
 ```rust
