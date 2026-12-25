@@ -32,6 +32,30 @@ Docker 版支持 **Linux x86_64（amd64）**。先选镜像，再用 Docker Comp
 
 Docker Compose 的持久卷保存面板数据、节点身份和游戏文件。不要用 `docker compose down -v` 更新或重启。若启动失败，用 `docker compose -f compose.yaml logs --tail=100 gsmanager` 核对具体步骤；不要通过开启特权容器、挂 Docker socket 或递归改权限来解决。
 
+## 日常维护
+
+Docker 版不用宿主机的 `gsm-setup.sh`。在部署时用的同一个目录里运行下面的命令；纯面板版把 `compose.yaml` 换成 `compose.panel.yaml`。如果部署时用了自定义项目名（`-p`），这里也用原来的项目名。
+
+| 要做的事 | 命令 |
+| --- | --- |
+| 查看容器状态 | `docker compose -f compose.yaml ps -a` |
+| 查看最近日志 | `docker compose -f compose.yaml logs --tail=100 gsmanager` |
+| 启动现有容器 | `docker compose -f compose.yaml start gsmanager` |
+| 停止或重启容器 | `docker compose -f compose.yaml stop gsmanager` 或 `docker compose -f compose.yaml restart gsmanager` |
+| 重置面板管理员密码 | `docker compose -f compose.yaml exec gsmanager /usr/local/bin/gsm-container reset-admin-password` |
+
+**重置密码不需要停止面板。** 在有交互终端的情况下执行命令，不要加 `-T`；从列表选中要重置的超级管理账号，再输两遍新密码。密码不要写进命令、Compose 或 `.env`。重置后该账号原有浏览器会话失效，其他账号和已有 API Key 不受影响。未启动过面板的新部署应走上面的首次初始化，不用重置命令。
+
+**使用反代域名：** 在原 Compose 文件的 `services.gsmanager` 下添加或合并下列 `environment` 项。地址填浏览器实际访问的来源，不带路径、查询参数或结尾斜杠；代理对浏览器提供 HTTPS、对容器使用 HTTP 时将 `GSM_PANEL_EXTERNAL_HTTPS` 设为 `"true"`。只改 `GSM_PANEL_PORT` 不会设置外部 HTTPS。
+
+```yaml
+environment:
+  GSM_PANEL_PUBLIC_ORIGIN: "https://panel.example.com"
+  GSM_PANEL_EXTERNAL_HTTPS: "true"
+```
+
+配置好反代，停止一体版中正在运行的游戏并确认存档后，执行 `docker compose -f compose.yaml up -d --pull never gsmanager` 应用配置，保留原镜像和数据卷；`restart` 不会应用 Compose 环境变量的修改。再从外部地址重新登录验证；若地址配置错误，撤销上述两项后用同一命令重建。启停或重建整个一体容器会中断本机游戏，安排维护窗口操作。反代配置细节见[面板设置与安全访问](../usage/panel-settings.mdx#让-https-正常工作)。
+
 ## 更新和回退
 
 镜像里的 Panel 和 Agent 本体不能从网页替换。更新前备份各持久卷、核对任务，并记录当前镜像摘要；一体版先从面板正常停服并核对存档。保留同一个 Compose 项目和各卷，再执行：
