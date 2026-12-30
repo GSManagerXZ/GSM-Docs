@@ -7,21 +7,23 @@ Docker 版支持 **Linux x86_64（amd64）**。先选镜像，再用 Docker Comp
 
 | 你的用途 | 镜像标签 | Compose 文件 |
 | --- | --- | --- |
-| 面板与 Agent 同一容器，在本机运行 Linux 游戏服务器 | `xiaozhu674/gsmanager4:latest` | [compose.yaml](https://github.com/GSManagerXZ/GSManager4/blob/main/docker/compose.yaml) |
-| 只运行面板，管理其他机器上的 Agent | `xiaozhu674/gsmanager4:panel-latest` | [compose.panel.yaml](https://github.com/GSManagerXZ/GSManager4/blob/main/docker/compose.panel.yaml) |
+| 面板与 Agent 同一容器，在本机运行 Linux 游戏服务器 | `xiaozhu674/gameservermanager:latest` | [compose.yaml](https://github.com/GSManagerXZ/GameServerManager/blob/main/docker/compose.yaml) |
+| 只运行面板，管理其他机器上的 Agent | `xiaozhu674/gameservermanager:panel-latest` | [compose.panel.yaml](https://github.com/GSManagerXZ/GameServerManager/blob/main/docker/compose.panel.yaml) |
 
 没有独立 Agent 镜像。其他机器需要 Agent 时，按[宿主机安装](./host.mdx)部署，再向面板登记。
 
 ## 第一次启动
 
-1. 把选中的 Compose 文件下载到一个固定目录，在该目录运行以下命令。纯面板版把每条命令的 `compose.yaml` 换成 `compose.panel.yaml`，初始化时在末尾加 `--multi-node`。
+1. 把选中的 Compose 文件下载到一个固定目录。一体版在该目录先拉取镜像，再初始化并启动：
 
    ```bash
-   docker compose -f compose.yaml pull
+   docker pull xiaozhu674/gameservermanager:latest
    docker compose -f compose.yaml run --rm gsmanager init-admin --if-needed
    docker compose -f compose.yaml up -d
    docker compose -f compose.yaml ps
    ```
+
+   纯面板版把 `compose.yaml` 换成 `compose.panel.yaml`，在初始化命令末尾加 `--multi-node`。它不使用一体版的 `latest` 镜像：把上面第一行换成 `docker compose -f compose.panel.yaml pull`，按 Compose 中的镜像引用拉取 `panel-latest`。
 
    如果拿到的是镜像离线归档，先用 `docker load -i <镜像归档>` 导入，跳过 `pull`，并在 `run` 和 `up` 命令中加 `--pull never`。
 
@@ -61,10 +63,12 @@ environment:
 镜像里的 Panel 和 Agent 本体不能从网页替换。更新前备份各持久卷、核对任务，并记录当前镜像摘要；一体版先从面板正常停服并核对存档。保留同一个 Compose 项目和各卷，再执行：
 
 ```bash
-docker compose -f compose.yaml pull
+docker pull xiaozhu674/gameservermanager:latest
 docker compose -f compose.yaml up -d
 docker compose -f compose.yaml ps
 ```
+
+纯面板版把 `compose.yaml` 换成 `compose.panel.yaml`，并把第一行换成 `docker compose -f compose.panel.yaml pull`；它按 Compose 中 `panel-latest` 的引用拉取，不使用一体版镜像。
 
 如果新镜像已导入本机 Docker，跳过 `pull`，用 `docker compose -f compose.yaml up -d --pull never --force-recreate gsmanager` 重建。不要删除卷。
 
