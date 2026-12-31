@@ -43,7 +43,7 @@ sidebar_position: 11
 
 | 变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| `GSM_PANEL_LISTEN` | `127.0.0.1:2080` | HTTP/HTTPS 监听地址。非回环 HTTP 是明文，应仅用于可信网络。 |
+| `GSM_PANEL_LISTEN` | `127.0.0.1:2080` | HTTP/HTTPS 监听地址。要明确只监听 IPv4，可填 `tcp4://0.0.0.0:2080`。非回环 HTTP 是明文，应仅用于可信网络。 |
 | `GSM_PANEL_DATA_DIR` | Windows 为 `%AppData%\GSManager\panel`；Linux 为 `$XDG_CONFIG_HOME/GSManager/panel`（未设置 `XDG_CONFIG_HOME` 时为 `$HOME/.config/GSManager/panel`） | SQLite 和日志等的数据目录，程序会自动创建；主数据库为 `panel.sqlite`。 |
 | `GSM_PANEL_TLS_CERT` / `GSM_PANEL_TLS_KEY` | 未设置 | 原生 HTTPS 证书和私钥路径，必须成对设置。 |
 | `GSM_PANEL_EXTERNAL_HTTPS` | `false` | 浏览器经代理/CDN 使用 HTTPS 而面板回源为 HTTP 时设为 `true`，使 Cookie 使用安全属性。 |
@@ -78,7 +78,7 @@ sidebar_position: 11
 
 ### 配置和保留策略
 
-- `GSM_PANEL_LISTEN` 同时决定 HTTP/HTTPS 监听；设置 TLS 证书和私钥后使用原生 HTTPS，否则为 HTTP。独立程序默认只监听回环，受管快捷首装的面板可能监听 `[::]:2080`。启动时的实际监听与最终探测以服务和端口为准；试绑只验证当时占用，不是永久独占保证。
+- `GSM_PANEL_LISTEN` 同时决定 HTTP/HTTPS 监听；设置 TLS 证书和私钥后使用原生 HTTPS，否则为 HTTP。`tcp4://` 前缀要求显式绑定 IPv4 地址；无前缀的地址继续沿用原监听行为。独立程序默认只监听回环，受管快捷首装的面板可能监听 `[::]:2080`。启动时的实际监听与最终探测以服务和端口为准；试绑只验证当时占用，不是永久独占保证。
 - `GSM_PANEL_DATA_DIR` 指向完整业务数据目录，主数据库 `panel.sqlite`，另有独立 `audit.sqlite`、`backend-logs/panel-YYYY-MM-DD.log`、可能的面板侧缓存和 Steam 部署清单等。迁移、回退和备份要在停机后处理整个目录，不要只复制正在写入的 SQLite 主文件，也不要将独立程序与原受管服务同时指向同一目录。schema 不兼容时旧/新程序会拒绝启动或迁移，不能通过复制单个库绕过。
 - 面板主库在本地文件系统支持时使用 SQLite WAL，使会话和任务等普通读取不必等待短写事务；面板服务账户须能在数据目录创建同库的 `-wal`、`-shm` 文件，勿在线删除。切换失败会记日志并沿用可用的日志模式。会话读取遭遇 SQLite 争用返回可重试的 503，不清除 Cookie；真正过期、撤销或失效仍要求重新登录。
 - 数据目录、备份、环境变量和安装配置可能含节点接入令牌、代理信任信息、API Key。`GSM_PANEL_CURSEFORGE_API_KEY` 只由面板后端查询上游，不进入 MCP 工具参数、节点或审计；网页、日志和文档都不应回显秘密。所有日志/导出只保存核对所需的非敏感字段。
